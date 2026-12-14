@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spanish 3 EOS Vocab Game</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#46178f;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.wrap{width:100%;max-width:900px;padding:16px}h1{text-align:center;margin:20px 0 4px}p.sub{text-align:center;margin:0 0 18px;opacity:.85}
+.card{background:#fff;color:#222;border-radius:10px;padding:18px;margin:12px 0}
+button{font-size:18px;cursor:pointer;border:0;border-radius:8px}
+.big{background:#26890c;color:#fff;padding:14px 28px;box-shadow:0 4px 0 #1a6008;margin:6px}
+.opt{background:#eee;padding:10px 14px;margin:4px;color:#222;font-size:16px}.opt.sel{background:#1368ce;color:#fff}
+#top{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:8px}
+#q{background:#fff;color:#222;border-radius:10px;padding:26px 16px;text-align:center;font-size:30px;font-weight:bold;min-height:110px;display:flex;align-items:center;justify-content:center}
+#bar{height:12px;background:#fff3;border-radius:6px;margin:10px 0;overflow:hidden}#fill{height:100%;background:#ffa602;width:100%}
+#ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.a{color:#fff;padding:22px 12px;font-size:20px;font-weight:bold;text-align:left;min-height:84px;box-shadow:0 4px 0 #0004}
+.a0{background:#e21b3c}.a1{background:#1368ce}.a2{background:#d89e00}.a3{background:#26890c}
+.a.right{outline:5px solid #fff}.a.dim{opacity:.35}
+#fb{text-align:center;font-size:24px;font-weight:bold;margin:14px 0;min-height:60px}
+.hide{display:none}.stat{font-size:20px;margin:6px 0}
+@media(max-width:560px){#ans{grid-template-columns:1fr}#q{font-size:22px}}
+</style></head><body><div class="wrap">
+<div id="start"><h1>Spanish 3 EOS Vocab Game</h1><p class="sub">Las relaciones personales + Las diversiones</p>
+<div class="card"><b>Chapter</b><br><button class="opt sel" data-g="ch" data-v="0">Both chapters</button><button class="opt" data-g="ch" data-v="1">Ch. 1: Relaciones</button><button class="opt" data-g="ch" data-v="2">Ch. 2: Diversiones</button><br><br>
+<b>Direction</b><br><button class="opt sel" data-g="dir" data-v="mix">Mixed</button><button class="opt" data-g="dir" data-v="es">Spanish to English</button><button class="opt" data-g="dir" data-v="en">English to Spanish</button><br><br>
+<b>Questions</b><br><button class="opt" data-g="n" data-v="10">10</button><button class="opt sel" data-g="n" data-v="20">20</button><button class="opt" data-g="n" data-v="40">40</button><button class="opt" data-g="n" data-v="999">All</button><br><br>
+<b>Seconds per question</b><br><button class="opt" data-g="t" data-v="10">10</button><button class="opt sel" data-g="t" data-v="20">20</button><button class="opt" data-g="t" data-v="30">30</button></div>
+<div style="text-align:center"><button class="big" id="go">Play</button></div></div>
+<div id="game" class="hide"><div id="top"><span id="qn"></span><span id="score"></span><span id="streak"></span></div>
+<div id="bar"><div id="fill"></div></div><div id="q"></div><div id="ans"></div><div id="fb"></div>
+<div style="text-align:center"><button class="big hide" id="next">Next</button></div></div>
+<div id="end" class="hide"><h1>Game over</h1><div class="card" id="res"></div><div class="card" id="miss"></div>
+<div style="text-align:center"><button class="big" id="again">Play again</button><button class="big" id="redo" style="background:#e21b3c;box-shadow:0 4px 0 #a01028">Replay missed words</button></div></div>
+</div><script>
+const T=[{"es": "el amado, la amada", "en": "loved one; sweetheart", "ch": 1}, {"es": "el ánimo", "en": "spirit", "ch": 1}, {"es": "atraer", "en": "to attract", "ch": 1}, {"es": "el cariño", "en": "affection", "ch": 1}, {"es": "casado/a", "en": "married", "ch": 1}, {"es": "la cita", "en": "date", "ch": 1}, {"es": "la cita a ciegas", "en": "blind date", "ch": 1}, {"es": "el compromiso", "en": "commitment; responsibility", "ch": 1}, {"es": "la confianza", "en": "trust; confidence", "ch": 1}, {"es": "coquetear", "en": "to flirt", "ch": 1}, {"es": "cuidar", "en": "to take care of", "ch": 1}, {"es": "dejar a alguien", "en": "to leave someone", "ch": 1}, {"es": "el desánimo", "en": "state of being discouraged", "ch": 1}, {"es": "discutir", "en": "to argue", "ch": 1}, {"es": "divorciado/a", "en": "divorced", "ch": 1}, {"es": "el divorcio", "en": "divorce", "ch": 1}, {"es": "educar", "en": "to raise; to bring up", "ch": 1}, {"es": "hacerle caso a alguien", "en": "to pay attention to someone", "ch": 1}, {"es": "impresionar", "en": "to impress", "ch": 1}, {"es": "llevar... años de (casados)", "en": "to be (married) for... years", "ch": 1}, {"es": "llevarse bien/mal/fatal", "en": "to get along well/badly/terribly", "ch": 1}, {"es": "mantenerse en contacto", "en": "to keep in touch", "ch": 1}, {"es": "la pareja", "en": "couple; partner", "ch": 1}, {"es": "pasarlo bien/mal/fatal", "en": "to have a good/bad/terrible time", "ch": 1}, {"es": "proponer (matrimonio)", "en": "to propose (marriage)", "ch": 1}, {"es": "romper (con)", "en": "to break up (with)", "ch": 1}, {"es": "salir (con)", "en": "to go out (with)", "ch": 1}, {"es": "el sentimiento", "en": "feeling; emotion", "ch": 1}, {"es": "separado/a", "en": "separated", "ch": 1}, {"es": "soltero/a", "en": "single", "ch": 1}, {"es": "soportar a alguien", "en": "to put up with someone", "ch": 1}, {"es": "viudo/a", "en": "widowed", "ch": 1}, {"es": "aburrirse", "en": "to get bored", "ch": 2}, {"es": "aficionado/a (a)", "en": "a fan (of)", "ch": 2}, {"es": "el ajedrez", "en": "chess", "ch": 2}, {"es": "alquilar una película", "en": "to rent a movie", "ch": 2}, {"es": "animado/a", "en": "lively", "ch": 2}, {"es": "anotar/marcar un gol", "en": "to score a goal", "ch": 2}, {"es": "aplaudir", "en": "to applaud", "ch": 2}, {"es": "el árbitro, la árbitra", "en": "referee", "ch": 2}, {"es": "el asiento", "en": "seat", "ch": 2}, {"es": "el billar", "en": "pool, billiards", "ch": 2}, {"es": "el boliche", "en": "bowling", "ch": 2}, {"es": "brindar", "en": "to make a toast", "ch": 2}, {"es": "el campeón, la campeona", "en": "champion", "ch": 2}, {"es": "el campeonato", "en": "championship", "ch": 2}, {"es": "las cartas, los naipes", "en": "(playing) cards", "ch": 2}, {"es": "celebrar, festejar", "en": "to celebrate", "ch": 2}, {"es": "el cine", "en": "movie theater", "ch": 2}, {"es": "el club deportivo", "en": "sports club", "ch": 2}, {"es": "el concierto", "en": "concert", "ch": 2}, {"es": "el conjunto/grupo musical", "en": "band", "ch": 2}, {"es": "conseguir (e:i) boletos/entradas", "en": "to get tickets", "ch": 2}, {"es": "dar un paseo", "en": "to take a stroll", "ch": 2}, {"es": "los dardos", "en": "darts", "ch": 2}, {"es": "el/la deportista", "en": "athlete", "ch": 2}, {"es": "desafiar", "en": "to challenge", "ch": 2}, {"es": "la discoteca", "en": "night club", "ch": 2}, {"es": "disfrutar (de)", "en": "to enjoy", "ch": 2}, {"es": "divertido/a", "en": "fun", "ch": 2}, {"es": "divertirse (e:ie)", "en": "to have fun", "ch": 2}, {"es": "empatar / el empate", "en": "to tie / a tie (game)", "ch": 2}, {"es": "el entrenador, la entrenadora", "en": "coach; trainer", "ch": 2}, {"es": "entretener(se) (e:ie)", "en": "to entertain, amuse (oneself)", "ch": 2}, {"es": "entretenido/a", "en": "entertaining", "ch": 2}, {"es": "el equipo", "en": "team", "ch": 2}, {"es": "el escenario", "en": "scenery; stage", "ch": 2}, {"es": "el espectáculo", "en": "show", "ch": 2}, {"es": "el espectador, la espectadora", "en": "spectator", "ch": 2}, {"es": "el estreno", "en": "premiere; debut", "ch": 2}, {"es": "la feria", "en": "fair", "ch": 2}, {"es": "la función", "en": "performance", "ch": 2}, {"es": "ganar / perder (e:ie) un partido", "en": "to win / lose a game", "ch": 2}, {"es": "hacer cola", "en": "to wait in line", "ch": 2}, {"es": "el juego de mesa", "en": "board game", "ch": 2}, {"es": "marcar un punto", "en": "to score a point", "ch": 2}, {"es": "la obra de teatro", "en": "play", "ch": 2}, {"es": "el parque de atracciones", "en": "amusement park", "ch": 2}, {"es": "el pasatiempo", "en": "pastime", "ch": 2}, {"es": "poner un disco", "en": "to play a CD", "ch": 2}, {"es": "reunirse (con)", "en": "to get together (with)", "ch": 2}, {"es": "salir a comer", "en": "to go out to eat", "ch": 2}, {"es": "la taquilla", "en": "box office", "ch": 2}, {"es": "el tiempo libre, los ratos libres", "en": "free time", "ch": 2}, {"es": "el torneo", "en": "tournament", "ch": 2}, {"es": "vencer", "en": "to defeat", "ch": 2}, {"es": "el videojuego", "en": "video game", "ch": 2}, {"es": "el zoológico", "en": "zoo", "ch": 2}];const cfg={ch:"0",dir:"mix",n:"20",t:"20"};const $=i=>document.getElementById(i);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{cfg[b.dataset.g]=b.dataset.v;document.querySelectorAll('[data-g="'+b.dataset.g+'"]').forEach(x=>x.classList.toggle('sel',x===b))});
+let Q=[],i=0,score=0,streak=0,best=0,right=0,missed=[],timer=null,tl=0,locked=false,t0=0;
+const shapes=["\u25B2","\u25C6","\u25CF","\u25A0"];
+function build(pool){
+ const all=T;let qs=sh(pool).slice(0,cfg.n==="999"?pool.length:+cfg.n);
+ return qs.map(w=>{const d=cfg.dir==="mix"?(Math.random()<.5?"es":"en"):cfg.dir;
+  const from=d==="es"?"es":"en",to=d==="es"?"en":"es";
+  let cands=sh(all.filter(x=>x[to]!==w[to]&&(cfg.ch==="0"||x.ch===w.ch)));
+  const opts=sh([w[to]].concat(cands.slice(0,3).map(x=>x[to])));
+  return {w,q:w[from],a:w[to],opts,d}});}
+function start(pool){Q=build(pool);i=0;score=0;streak=0;best=0;right=0;missed=[];$('start').classList.add('hide');$('end').classList.add('hide');$('game').classList.remove('hide');show()}
+function show(){locked=false;const q=Q[i];$('qn').textContent=(i+1)+" / "+Q.length;$('score').textContent=score+" pts";$('streak').textContent=streak>1?"Streak "+streak:"";
+ $('q').textContent=q.q;$('fb').textContent="";$('next').classList.add('hide');
+ $('ans').innerHTML="";q.opts.forEach((o,k)=>{const b=document.createElement('button');b.className='a a'+k;b.textContent=shapes[k]+"  "+o;b.onclick=()=>pick(b,o);$('ans').appendChild(b)});
+ tl=+cfg.t;t0=Date.now();$('fill').style.width="100%";clearInterval(timer);
+ timer=setInterval(()=>{const el=(Date.now()-t0)/1000;$('fill').style.width=Math.max(0,100*(1-el/tl))+"%";if(el>=tl){clearInterval(timer);reveal(null)}},100)}
+function pick(b,o){if(locked)return;clearInterval(timer);reveal(o)}
+function reveal(o){locked=true;const q=Q[i];const el=(Date.now()-t0)/1000;const ok=o===q.a;
+ document.querySelectorAll('.a').forEach(b=>{const txt=b.textContent.slice(3);if(txt===q.a)b.classList.add('right');else b.classList.add('dim')});
+ if(ok){const pts=Math.round(1000*(1-(el/tl)/2));score+=pts;streak++;best=Math.max(best,streak);right++;$('fb').textContent="Correct! +"+pts}
+ else{streak=0;missed.push(q.w);$('fb').textContent=(o===null?"Time's up. ":"Not quite. ")+q.q+" = "+q.a}
+ $('score').textContent=score+" pts";$('streak').textContent=streak>1?"Streak "+streak:"";$('next').classList.remove('hide');$('next').textContent=i===Q.length-1?"See results":"Next"}
+$('next').onclick=()=>{if(i<Q.length-1){i++;show()}else finish()};
+function finish(){$('game').classList.add('hide');$('end').classList.remove('hide');
+ $('res').innerHTML='<div class="stat">Score: <b>'+score+'</b></div><div class="stat">Correct: '+right+' / '+Q.length+' ('+Math.round(100*right/Q.length)+'%)</div><div class="stat">Best streak: '+best+'</div>';
+ const u=[...new Map(missed.map(w=>[w.es,w])).values()];
+ $('miss').innerHTML=u.length?'<b>Review these:</b><br>'+u.map(w=>w.es+' = '+w.en).join('<br>'):'<b>Perfect round!</b>';
+ $('redo').style.display=u.length?'inline-block':'none';window._u=u}
+$('go').onclick=()=>start(T.filter(x=>cfg.ch==="0"||x.ch===+cfg.ch));
+$('again').onclick=()=>{$('end').classList.add('hide');$('start').classList.remove('hide')};
+$('redo').onclick=()=>{const keep=cfg.n;cfg.n="999";start(window._u);cfg.n=keep};
+</script></body></html>
